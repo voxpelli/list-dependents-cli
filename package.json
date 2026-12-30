@@ -50,7 +50,7 @@
     "@voxpelli/semver-set": "^7.0.0",
     "@voxpelli/typed-utils": "^1.10.2",
     "buffered-async-iterable": "^1.0.0",
-    "bunyan-adaptor": "^6.0.1",
+    "bunyan-adaptor": "^7.0.0",
     "list-dependents": "^2.2.2",
     "markdown-or-chalk": "^0.4.0",
     "ora": "^8.0.1",
