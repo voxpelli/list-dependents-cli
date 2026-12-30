@@ -42,7 +42,8 @@ list-dependents list installed-check > dependents.ndjson
 * `list-dependents list` – creates or updates list of dependent modules
 * `list-dependents refresh` – refreshes the data within a list of modules
 
-Use `--html` with `format` or `filter` to write an HTML fragment to stdout.
+Use `--html` with `format` or `filter` to write a standalone HTML report to stdout.
+The embedded stylesheet follows the browser's light or dark color preference.
 
 ```sh
 list-dependents format --html dependents.ndjson > dependents.html
