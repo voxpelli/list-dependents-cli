@@ -38,9 +38,15 @@ list-dependents list installed-check > dependents.ndjson
 ## Commands
 
 * `list-dependents filter` – narrows down an existing list of modules
-* `list-dependents format` – pretty prints a list to the terminal or as markdown
+* `list-dependents format` – pretty prints a list to the terminal, as Markdown, or as HTML
 * `list-dependents list` – creates or updates list of dependent modules
 * `list-dependents refresh` – refreshes the data within a list of modules
+
+Use `--html` with `format` or `filter` to write an HTML fragment to stdout.
+
+```sh
+list-dependents format --html dependents.ndjson > dependents.html
+```
 
 ## Similar modules
 
