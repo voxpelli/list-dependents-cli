@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.0.0](https://github.com/voxpelli/list-dependents-cli/compare/v2.7.1...v3.0.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* The CLI now requires Node.js ^24.15.0 or >=26.0.0.
+
+### 🌟 Features
+
+* upgrade markdown-or-chalk and add HTML output ([#70](https://github.com/voxpelli/list-dependents-cli/issues/70)) ([2cfdab1](https://github.com/voxpelli/list-dependents-cli/commit/2cfdab1b146e0928c1fcf928a050ddf9d018a8b4))
+
+
+### 🧹 Chores
+
+* **deps:** update dependency @voxpelli/semver-set to v7 ([#55](https://github.com/voxpelli/list-dependents-cli/issues/55)) ([3c1c340](https://github.com/voxpelli/list-dependents-cli/commit/3c1c340c6bd3753666e94cc984f90697e64e8ec1))
+* **deps:** update dependency bunyan-adaptor to v7 ([#52](https://github.com/voxpelli/list-dependents-cli/issues/52)) ([95150f2](https://github.com/voxpelli/list-dependents-cli/commit/95150f28ae91735062800ef611bd4fb178a80007))
+* **deps:** update dependency npm-run-all2 to v9 ([#53](https://github.com/voxpelli/list-dependents-cli/issues/53)) ([71f297d](https://github.com/voxpelli/list-dependents-cli/commit/71f297dda465940fa8cba7bf1870f92b26d1c9cf))
+* **deps:** update dependency ora to v10 ([#67](https://github.com/voxpelli/list-dependents-cli/issues/67)) ([1513f3a](https://github.com/voxpelli/list-dependents-cli/commit/1513f3a1de8f8debd1792af127c00d9a1324f6e7))
+* **deps:** update dependency read-pkg to v10 ([#58](https://github.com/voxpelli/list-dependents-cli/issues/58)) ([a843991](https://github.com/voxpelli/list-dependents-cli/commit/a843991fda4cd5692f64b143fa3f9b0b51c217bb))
+* **deps:** update linting dependencies ([#50](https://github.com/voxpelli/list-dependents-cli/issues/50)) ([654978b](https://github.com/voxpelli/list-dependents-cli/commit/654978b021f300924156fcb3648021d2c8bf677d))
+* style CLI errors with Node util ([#72](https://github.com/voxpelli/list-dependents-cli/issues/72)) ([2ecd6d5](https://github.com/voxpelli/list-dependents-cli/commit/2ecd6d57a235ba4097fe942d0ea891509f4a3d92))
+
 ## [2.7.1](https://github.com/voxpelli/list-dependents-cli/compare/v2.7.0...v2.7.1) (2024-12-09)
 
 
