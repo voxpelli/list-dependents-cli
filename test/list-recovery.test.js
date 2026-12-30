@@ -1,6 +1,6 @@
 /* eslint-disable n/no-unsupported-features/node-builtins, mocha/no-global-tests, mocha/no-top-level-hooks, n/no-sync, security/detect-non-literal-fs-filename, unicorn/no-await-expression-member, no-console -- isolated Node test uses temporary paths, module mocks, and captured diagnostics */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -82,6 +82,100 @@ test('successful fetch atomically replaces output and removes stale checkpoint',
   await list.run(['--quiet', '-i', output + '.partial', '-o', output, 'example'], meta, parent);
   assert.deepEqual(await lines(output), [{ name: 'fresh' }]);
   await assert.rejects(readFile(output + '.partial'), { code: 'ENOENT' });
+});
+
+test('preserves existing output and checkpoint permissions', { skip: process.platform === 'win32' }, async () => {
+  const output = path.join(directory, 'private.ndjson');
+  const partial = output + '.partial';
+  await writeFile(output, '{"name":"old"}\n');
+  await writeFile(partial, '{"name":"previous"}\n');
+  await chmod(output, 0o600);
+  await chmod(partial, 0o640);
+  fetched = [{ name: 'new' }];
+  fetchError = new Error('fetch failed');
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    await assert.rejects(list.run(['--quiet', '-i', partial, '-o', output, 'example'], meta, parent), /fetch failed/);
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal((await stat(partial)).mode & 0o777, 0o640);
+  fetchError = undefined;
+  await list.run(['--quiet', '-i', partial, '-o', output, 'example'], meta, parent);
+  assert.equal((await stat(output)).mode & 0o777, 0o600);
+});
+
+test('updates symlink targets, including chains and missing targets', { skip: process.platform === 'win32' }, async () => {
+  const targetDir = path.join(directory, 'targets');
+  await mkdir(targetDir);
+  const output = path.join(directory, 'linked.ndjson');
+  const target = path.join(targetDir, 'output.ndjson');
+  const intermediate = path.join(targetDir, 'intermediate.ndjson');
+  await writeFile(target, '{"name":"old"}\n');
+  await chmod(target, 0o600);
+  await symlink('output.ndjson', intermediate);
+  await symlink(path.relative(directory, intermediate), output);
+  fetched = [{ name: 'fresh' }];
+  fetchError = undefined;
+  await list.run(['--quiet', '-i', target, '-o', output, 'example'], meta, parent);
+  assert.equal((await lstat(output)).isSymbolicLink(), true);
+  assert.equal((await lstat(intermediate)).isSymbolicLink(), true);
+  assert.deepEqual(await lines(target), [{ name: 'fresh' }]);
+  assert.equal((await stat(target)).mode & 0o777, 0o600);
+
+  const partial = output + '.partial';
+  const missingTarget = path.join(targetDir, 'new-checkpoint.ndjson');
+  await symlink(path.relative(directory, missingTarget), partial);
+  fetchError = new Error('fetch failed');
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    await assert.rejects(list.run(['--quiet', '-i', target, '-o', output, 'example'], meta, parent), /fetch failed/);
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal((await lstat(partial)).isSymbolicLink(), true);
+  assert.deepEqual(await lines(missingTarget), [{ name: 'fresh' }]);
+  await chmod(missingTarget, 0o600);
+  fetched = [{ name: 'later' }];
+  console.error = () => {};
+  try {
+    await assert.rejects(list.run(['--quiet', '-i', partial, '-o', output, 'example'], meta, parent), /fetch failed/);
+  } finally {
+    console.error = originalError;
+  }
+  assert.equal((await lstat(partial)).isSymbolicLink(), true);
+  assert.equal((await stat(missingTarget)).mode & 0o777, 0o600);
+  assert.deepEqual(await lines(missingTarget), [{ name: 'fresh' }, { name: 'later' }]);
+});
+
+test('rejects symlink loops without replacing the link', { skip: process.platform === 'win32' }, async () => {
+  const output = path.join(directory, 'loop.ndjson');
+  const input = path.join(directory, 'loop-input.ndjson');
+  await writeFile(input, '{"name":"old"}\n');
+  await symlink('loop.ndjson', output);
+  fetched = [{ name: 'fresh' }];
+  fetchError = undefined;
+  await assert.rejects(list.run(['--quiet', '-i', input, '-o', output, 'example'], meta, parent), /Too many symbolic links/);
+  assert.equal((await lstat(output)).isSymbolicLink(), true);
+});
+
+test('resolves relative targets through symlinked parent directories', { skip: process.platform === 'win32' }, async () => {
+  const root = path.join(directory, 'real-parent');
+  const nested = path.join(root, 'nested');
+  const alias = path.join(directory, 'parent-alias');
+  const target = path.join(root, 'output.ndjson');
+  const output = path.join(alias, 'output-link.ndjson');
+  await mkdir(nested, { recursive: true });
+  await writeFile(target, '{"name":"old"}\n');
+  await symlink(nested, alias);
+  await symlink('../output.ndjson', path.join(nested, 'output-link.ndjson'));
+  fetched = [{ name: 'fresh' }];
+  fetchError = undefined;
+  await list.run(['--quiet', '-i', target, '-o', output, 'example'], meta, parent);
+  assert.equal((await lstat(output)).isSymbolicLink(), true);
+  assert.deepEqual(await lines(target), [{ name: 'fresh' }]);
 });
 
 test('a failed fetch awaits the complete checkpoint before returning', async () => {
