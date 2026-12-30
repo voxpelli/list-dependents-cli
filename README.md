@@ -13,6 +13,8 @@ CLI-companion to [`list-dependents`](https://github.com/voxpelli/list-dependents
 
 ## Install
 
+Requires Node.js 24.15.0 or later on the Node 24 line, or Node.js 26 and later.
+
 ### Globally
 
 ```sh
