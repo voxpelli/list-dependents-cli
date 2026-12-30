@@ -48,7 +48,7 @@ interface SortFlags {
 }
 
 interface FormatContext {
-  markdown: boolean;
+  style: 'ansi' | 'markdown' | 'html' | undefined;
   pkgFields: string[] | undefined;
   skipLinks: boolean;
 }
@@ -66,7 +66,6 @@ export interface CommandContextFilter extends CommandContextBase, FileContext, F
   exclude: string[] | undefined;
   include: string[] | undefined;
   maxCount: number | undefined;
-  prettyPrint: boolean;
   repositoryPrefix: string[] | undefined;
   skipAdditions: boolean;
   targetVersion: string | undefined;

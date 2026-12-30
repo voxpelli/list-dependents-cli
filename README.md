@@ -13,6 +13,8 @@ CLI-companion to [`list-dependents`](https://github.com/voxpelli/list-dependents
 
 ## Install
 
+Requires Node.js 24.15.0 or later on the Node 24 line, or Node.js 26 and later.
+
 ### Globally
 
 ```sh
@@ -36,9 +38,16 @@ list-dependents list installed-check > dependents.ndjson
 ## Commands
 
 * `list-dependents filter` – narrows down an existing list of modules
-* `list-dependents format` – pretty prints a list to the terminal or as markdown
+* `list-dependents format` – pretty prints a list to the terminal, as Markdown, or as HTML
 * `list-dependents list` – creates or updates list of dependent modules
 * `list-dependents refresh` – refreshes the data within a list of modules
+
+Use `--html` with `format` or `filter` to write a standalone HTML report to stdout.
+The embedded stylesheet follows the browser's light or dark color preference.
+
+```sh
+list-dependents format --html dependents.ndjson > dependents.html
+```
 
 ### Error Recovery
 
