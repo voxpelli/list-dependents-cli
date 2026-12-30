@@ -67,6 +67,7 @@ $ list-dependents list -i mocha.ndjson.partial -o mocha.ndjson mocha
 ```
 
 This feature works when outputting to a file (`-o` or `-n` flags) but not when outputting to stdout.
+The suggested recovery command is quoted for POSIX shells and retains the original download and filter options.
 
 ## Similar modules
 
