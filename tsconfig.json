@@ -1,5 +1,8 @@
 {
   "extends": "@voxpelli/tsconfig/node20.json",
+  "compilerOptions": {
+    "lib": ["es2023", "esnext.array"]
+  },
   "files": [
     "cli.js",
   ],
